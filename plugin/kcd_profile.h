@@ -48,7 +48,12 @@ static __attribute__((unused)) int ini_busy(void)
     return GetLastError() == ERROR_SHARING_VIOLATION;
 }
 /* ---- writing ---- */
-static __attribute__((unused)) int ini_save(const WCHAR *key, int v) { WCHAR t[12]; char a[12]; int i; *num(a, v) = 0; for (i = 0; a[i]; i++) t[i] = (WCHAR)a[i]; t[i] = 0; return WritePrivateProfileStringW(KCD_INI_SECTION, key, t, g_ini) != 0; }
+static __attribute__((unused)) int ini_save(const WCHAR *key, int v)   /* Windows keeps "Key " and puts the value right behind the "=": the blank of a line that has a value already is ours to write */
+{
+    WCHAR t[14]; char a[12]; int i, n = GetPrivateProfileStringW(KCD_INI_SECTION, key, L"", t, 14, g_ini) > 0; t[0] = L' ';
+    *num(a, v) = 0; for (i = 0; a[i]; i++) t[n + i] = (WCHAR)a[i];
+    t[n + i] = 0; return WritePrivateProfileStringW(KCD_INI_SECTION, key, t, g_ini) != 0;
+}
 static __attribute__((unused)) void ini_put(const WCHAR *key, int v)   /* file read-only or held by an editor: the choice still counts, and keep_save tries again */
 {
     int i; for (i = 0; i < 7 && g_keep[i].key && !wsame(g_keep[i].key, key); i++) ;

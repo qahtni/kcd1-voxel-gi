@@ -1,5 +1,6 @@
 #ifndef KCD_MENU_PAGE_H
 #define KCD_MENU_PAGE_H
+#include "kcd_guard.h"
 /* Rows of a mod on the game's page Options > Advanced Graphics.
  * The page MM_AdvancedGraphics.xml is a flow graph. The game parses it once, when the menus load; the rows are added to the text in memory.
  * Both ways into the parser are hooked: LoadXmlFromFile for the game's own load, LoadXmlFromBuffer because the DLSS mod loads the page
@@ -81,8 +82,10 @@ static void menu_install(const char *instead)   /* instead: what to tell the pla
     for (old = GetCurrentProcessId(); old; old >>= 4) name[nb++] = L"0123456789abcdef"[old & 15];
     name[nb] = 0; if ((turn = CreateMutexW(NULL, FALSE, name))) WaitForSingleObject(turn, 1000);
     /* another mod may do the same right now: swap only what was read, and leave the page writable for it */
+    guard_on(vt + 1, 16);   /* an older plugin may lock the page again right now */
     do g_xmlbuf = (xmlbuf_t)vt[2]; while (InterlockedCompareExchangePointer(&vt[2], (void *)hook_xmlbuf, (void *)g_xmlbuf) != (void *)g_xmlbuf);
     do g_xmlfile = (xmlfile_t)vt[1]; while (InterlockedCompareExchangePointer(&vt[1], (void *)hook_xmlfile, (void *)g_xmlfile) != (void *)g_xmlfile);
+    guard_off();
     if (turn) { ReleaseMutex(turn); CloseHandle(turn); }
     LOG(log_s("menu functions: table at +"); log_x((ULONG_PTR)((BYTE *)vt - g_base)); log_s(", +"); log_x((ULONG_PTR)((BYTE *)g_xmlfile - g_base)); log_s(" and +"); log_x((ULONG_PTR)((BYTE *)g_xmlbuf - g_base)); if (!in_text((BYTE *)g_xmlfile) || !in_text((BYTE *)g_xmlbuf)) log_s(" (behind another mod)"));
 }

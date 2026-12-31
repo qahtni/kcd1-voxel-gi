@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-rem Voxel Tracing and Illumination Patch BETA 1 - uninstaller for Windows.
+rem Voxel Tracing and Illumination Patch BETA 2 - uninstaller for Windows.
 rem Works from the game folder (the installer leaves a copy there as VoxelTracingIllumination-Uninstall.bat)
 rem or from the extracted archive (it then finds the game the same way the installer does; or drag
 rem the game folder onto this file).
@@ -16,7 +16,7 @@ set "SELF=%SELF:~0,-1%"
 set "ARG=%~1"
 rem the copy in the game folder is only for the game it lies in: if that one is gone, no other copy may lose the mod
 if not defined ARG if /i "%~n0"=="VoxelTracingIllumination-Uninstall" set "ARG=%SELF%"
-echo Voxel Tracing ^& Illumination Patch BETA 1 - uninstall
+echo Voxel Tracing ^& Illumination Patch BETA 2 - uninstall
 call :findgame
 if not defined GAME goto :nogame
 rem the same name for lines inside brackets, where a ) in it would end the block

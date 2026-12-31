@@ -7,6 +7,7 @@
  *   kcd_hook_call / _entry / kcd_patch   0 = nothing changed
  * Asking again for a name only points the hook to the new function (dev builds that reload their code): count kcd_hook_gen up, ask for
  * all hooks again, then kcd_hooks_sweep() puts the original bytes back where nobody asked. A plugin without reloading never needs that. */
+#include "kcd_guard.h"
 #include "kcd_same.h"
 #include "kcd_near.h"
 #include "kcd_le32.h"
@@ -26,20 +27,22 @@ static BYTE *kcd_hook_base, *kcd_stub_page; static CRITICAL_SECTION kcd_hook_cs;
  * orig (may be NULL): write only while these bytes are still there, so a hook another mod sets at the same moment is not lost. */
 static int kcd_code_write_if(BYTE *site, const BYTE *buf, const BYTE *orig, int len)
 {
-    DWORD old; int i; volatile BYTE *p = site;
+    DWORD old; int i, ok = 1; volatile BYTE *p = site;
     if (len < 1 || !VirtualProtect(site, (SIZE_T)(len < 8 ? 8 : len), PAGE_EXECUTE_READWRITE, &old)) return 0;
+    guard_on(site, (SIZE_T)(len < 8 ? 8 : len));   /* a page that is locked again under our hands does not crash us */
     if (len <= 8 && ((ULONG_PTR)site & 63) <= 56) {
         volatile LONG64 *q = (volatile LONG64 *)(void *)site; LONG64 was, now;
-        do { was = *q; if (orig && !same((const BYTE *)&was, orig, (SIZE_T)len)) return 0; now = was; memcpy(&now, buf, (SIZE_T)len); } while (InterlockedCompareExchange64(q, now, was) != was);
-    } else if (len >= 3) {
-        if (orig && !same(site, orig, (SIZE_T)len)) return 0;
+        do { was = *q; if (orig && !same((const BYTE *)&was, orig, (SIZE_T)len)) { ok = 0; break; } now = was; memcpy(&now, buf, (SIZE_T)len); } while (InterlockedCompareExchange64(q, now, was) != was);
+    } else if (orig && !same(site, orig, (SIZE_T)len)) ok = 0;
+    else if (len >= 3) {
         __atomic_exchange_n((volatile SHORT *)(void *)site, (SHORT)0xFEEB, __ATOMIC_SEQ_CST); FlushInstructionCache(GetCurrentProcess(), site, 2); Sleep(2);
         for (i = 2; i < len; i++) p[i] = buf[i];
         FlushInstructionCache(GetCurrentProcess(), site, (SIZE_T)len);
         __atomic_exchange_n((volatile SHORT *)(void *)site, (SHORT)(buf[0] | buf[1] << 8), __ATOMIC_SEQ_CST);
     } else for (i = 0; i < len; i++) p[i] = buf[i];
+    guard_off();
     FlushInstructionCache(GetCurrentProcess(), site, (SIZE_T)len);
-    return 1;
+    return ok;
 }
 static int kcd_code_write(BYTE *site, const BYTE *buf, int len) { return kcd_code_write_if(site, buf, NULL, len); }
 static __attribute__((unused)) int kcd_hooks_open(BYTE *base, const BYTE *near_to)

@@ -15,7 +15,7 @@ Everything happens in memory. No game file is changed.
 
 ## Install
 
-Take `VoxelTracingIllumination-BETA-1.7z` from the Releases page and extract it anywhere.
+Take `VoxelTracingIllumination-BETA-2.7z` from the Releases page and extract it anywhere.
 
 - **Windows:** double-click `Install-Windows.bat`. If it can't find the game, drag the game folder onto it.
 - **Steam Deck / Linux:** exit Steam, open a terminal in the extracted folder and run `bash Install-Linux-SteamDeck.sh`.

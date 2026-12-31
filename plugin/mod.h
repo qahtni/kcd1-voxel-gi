@@ -3,7 +3,7 @@
 #include <windows.h>
 #define COBJMACROS
 #include <d3d11.h>
-#define TITLE "KCDVoxelGI BETA 1"
+#define TITLE "KCDVoxelGI BETA 2"
 #define KCD_INI_FILE "KCDVoxelGI.ini"
 #define KCD_INI_SECTION L"VoxelGI"
 #include "kcd_rt.h"

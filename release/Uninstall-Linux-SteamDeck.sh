@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Voxel Tracing & Illumination Patch BETA 1 - uninstaller for Steam Deck / Linux (Proton).
+# Voxel Tracing & Illumination Patch BETA 2 - uninstaller for Steam Deck / Linux (Proton).
 #   bash VoxelTracingIllumination-Uninstall.sh            (in the game folder, put there by the installer)
 #   bash Uninstall-Linux-SteamDeck.sh [game folder] (in the extracted archive)
 # What it does (nothing else):
@@ -23,7 +23,7 @@ die() { echo; echo "ERROR: $*"; echo "Nothing more was changed."; exit 1; }
 @KCD_COMMON@
 
 SELF=$(cd "$(dirname "$0")" && pwd -P)
-echo "Voxel Tracing & Illumination Patch BETA 1 - uninstall"
+echo "Voxel Tracing & Illumination Patch BETA 2 - uninstall"
 # the copy in the game folder is only for the game it lies in: if that one is gone, no other copy may lose the mod
 [ $# = 0 ] && [ "$(basename "$0")" = VoxelTracingIllumination-Uninstall.sh ] && set -- "$SELF"
 if [ $# -ge 1 ]; then

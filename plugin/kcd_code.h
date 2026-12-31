@@ -3,6 +3,7 @@
 /* Change game code while the game runs it. Needs memcpy (kcd_rt.h), same() (kcd_same.h) and the plugin's g_base (WHGame.dll).
  * Changed pages stay writable: a second mod that patches the same page at that moment would crash if it were locked again under
  * its hands. */
+#include "kcd_guard.h"
 #include "kcd_le32.h"
 #include "kcd_near.h"
 #ifdef _MSC_VER
@@ -25,8 +26,9 @@ static int code_set(BYTE *site, const BYTE *b, int n)
     p = (BYTE *)((ULONG_PTR)(site + a) & ~(ULONG_PTR)7);
     if (site + z > p + 8) p = site + a;                                       /* not inside one aligned block of 8 */
     if (((ULONG_PTR)p & 63) > 56) p = (BYTE *)(((ULONG_PTR)p & ~(ULONG_PTR)63) + 56);   /* the last 8 bytes of the line */
+    guard_on(site, (SIZE_T)n);                                                /* a page that is locked again under our hands does not crash us */
     if (site + z <= p + 8) {
-        if (!VirtualProtect(p, 8, PAGE_EXECUTE_READWRITE, &old)) return 0;
+        if (!VirtualProtect(p, 8, PAGE_EXECUTE_READWRITE, &old)) { guard_off(); return 0; }
         do { was = *(volatile LONG64 *)(void *)p; now = was; memcpy((BYTE *)&now + (site + a - p), b + a, (size_t)(z - a)); }
         while (InterlockedCompareExchange64((volatile LONG64 *)(void *)p, now, was) != was);
     } else {
@@ -35,6 +37,7 @@ static int code_set(BYTE *site, const BYTE *b, int n)
         FlushInstructionCache(GetCurrentProcess(), site, (SIZE_T)n);
         swap2(site, (SHORT)(b[0] | b[1] << 8));
     }
+    guard_off();
     FlushInstructionCache(GetCurrentProcess(), site, (SIZE_T)n); return 1;
 }
 /* A call (E8) or jmp (E9) over 5 bytes that the caller has checked. 0 = 'to' is NULL or out of reach, or no write access: nothing changed. */

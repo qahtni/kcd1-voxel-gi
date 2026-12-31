@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Voxel Tracing & Illumination Patch BETA 1 - installer for Steam Deck / Linux (Proton).
+# Voxel Tracing & Illumination Patch BETA 2 - installer for Steam Deck / Linux (Proton).
 #   bash Install-Linux-SteamDeck.sh [game folder]
 # Run it from the extracted archive, wherever that is (for example Downloads).
 # It finds the game itself: in every Steam library (native and Flatpak Steam, SD cards and other
@@ -34,7 +34,7 @@ die() { echo; echo "ERROR: $*"; echo "Nothing more was changed."; exit 1; }
 @KCD_COMMON@
 
 SELF=$(cd "$(dirname "$0")" && pwd -P)
-echo "Voxel Tracing & Illumination Patch BETA 1 - install"
+echo "Voxel Tracing & Illumination Patch BETA 2 - install"
 if [ $# -ge 1 ]; then
   is_game "$1" || die "No Kingdom Come: Deliverance in $1 (it is the folder with Bin, Data and Engine)."
   GAME=$(cd "$1" && pwd -P)
@@ -66,7 +66,7 @@ echo "Plugin: $BN/KCDVoxelGI.asi copied."
 if [ -e "$B/KCDVoxelGI.ini" ]; then
   echo "Settings: $BN/KCDVoxelGI.ini is already there. Kept."
 else
-  cp -f "$SELF/install/KCDVoxelGI.ini" "$B/KCDVoxelGI.ini" || die "Could not copy KCDVoxelGI.ini to $B."
+  cp --remove-destination "$SELF/install/KCDVoxelGI.ini" "$B/KCDVoxelGI.ini" || die "Could not copy KCDVoxelGI.ini to $B."
   echo "Settings: $BN/KCDVoxelGI.ini copied."
 fi
 if [ -e "$B/version.dll" ] && [ "$(sha "$B/version.dll")" != "$UAL_SHA" ]; then
@@ -74,7 +74,7 @@ if [ -e "$B/version.dll" ] && [ "$(sha "$B/version.dll")" != "$UAL_SHA" ]; then
   echo "        If it is an ASI loader, the mod loads through it. Check $BN/KCDVoxelGI.log after a start."
 else
   cp --remove-destination "$SELF/install/version.dll" "$B/version.dll" || die "Could not copy version.dll to $B."
-  cp -f "$SELF/install/Ultimate-ASI-Loader-LICENSE.txt" "$B/Ultimate-ASI-Loader-LICENSE.txt" 2>/dev/null
+  cp --remove-destination "$SELF/install/Ultimate-ASI-Loader-LICENSE.txt" "$B/Ultimate-ASI-Loader-LICENSE.txt" 2>/dev/null
   echo "Loader: $BN/version.dll copied (Ultimate ASI Loader)."
 fi
 
@@ -155,7 +155,7 @@ else
   echo "    WINEDLLOVERRIDES=\"version=n,b\" %command%"
 fi
 
-cp -f "$SELF/Uninstall-Linux-SteamDeck.sh" "$GAME/VoxelTracingIllumination-Uninstall.sh" &&
+cp --remove-destination "$SELF/Uninstall-Linux-SteamDeck.sh" "$GAME/VoxelTracingIllumination-Uninstall.sh" &&
   echo "Uninstaller copied to the game folder: VoxelTracingIllumination-Uninstall.sh"
 
 echo

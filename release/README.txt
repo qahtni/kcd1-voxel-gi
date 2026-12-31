@@ -1,4 +1,4 @@
-VOXEL TRACING & ILLUMINATION PATCH BETA 1
+VOXEL TRACING & ILLUMINATION PATCH BETA 2
 Kingdom Come: Deliverance (Steam, 1.9.8)
 Author: mrtaxerman
 
@@ -109,5 +109,15 @@ GOOD TO KNOW
   loader; each uninstaller removes it only when no other .asi plugin is left.
 
 CHANGES
+BETA 2
+- Mac (CrossOver with D3DMetal): the improved screen reflections now start
+  there too. A test build ran on a Mac, this exact version has not yet.
+- Fixed a rare crash while the game starts, next to an older version of
+  another mod that changes the same part of the game.
+- Installers: a link in the game folder is replaced and never written
+  through, also a dead one in the place of the loader.
+- KCDVoxelGI.ini on Windows: a value saved by the menu keeps the blank
+  before it.
+
 BETA 1
 - First release.
